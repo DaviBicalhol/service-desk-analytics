@@ -17,12 +17,10 @@ LANGUAGE sql
 STABLE
 AS $$
     WITH limites AS (
-        -- converte para o horário local (sem fuso) para trabalhar com "dias"
         SELECT p_inicio AT TIME ZONE 'America/Sao_Paulo' AS ini,
                p_fim    AT TIME ZONE 'America/Sao_Paulo' AS fim
     ),
     dias AS (
-        -- uma linha por dia do intervalo, só dias úteis (ISODOW: 1=seg ... 7=dom)
         SELECT d::timestamp AS dia, l.ini, l.fim
         FROM limites l,
              generate_series(date_trunc('day', l.ini),
@@ -41,8 +39,3 @@ AS $$
     END
     FROM dias;
 $$;
-
--- Testes rápidos (resultados esperados nos comentários):
--- SELECT horas_uteis('2026-11-06 16:00-03', '2026-11-09 10:00-03');  -- 4.00 (sexta 16h até segunda 10h)
--- SELECT horas_uteis('2026-11-06 09:00-03', '2026-11-06 12:30-03');  -- 3.50 (mesmo dia)
--- SELECT horas_uteis('2026-11-07 10:00-03', '2026-11-08 15:00-03');  -- 0.00 (fim de semana)
