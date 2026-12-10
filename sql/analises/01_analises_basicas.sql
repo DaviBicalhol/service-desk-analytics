@@ -1,17 +1,13 @@
 -- =====================================================================
 -- Service Desk Analytics | Etapa 3: análises em SQL
 -- Execute UMA consulta por vez (selecione o trecho e aperte F5)
---
--- ATENÇÃO: o SLA e os tempos de resolução são medidos em HORAS ÚTEIS
--- (seg a sex, 8h às 18h) com a função horas_uteis(), criada em
--- sql/03_funcoes.sql. Rode esse arquivo antes destas consultas.
 -- =====================================================================
 
 
 -- ---------------------------------------------------------------------
 -- 1) Volume de chamados por categoria (e % do total)
 --    Conceitos: JOIN, GROUP BY, COUNT, função de janela SUM() OVER ()
--- ---------------------------------------------------------------------
+
 SELECT
     ca.nome                                              AS categoria,
     COUNT(*)                                             AS total_chamados,
@@ -25,7 +21,7 @@ ORDER BY total_chamados DESC;
 -- ---------------------------------------------------------------------
 -- 2) Tempo médio de resolução por categoria (em horas úteis)
 --    Conceitos: AVG, função própria horas_uteis(), WHERE para filtrar só resolvidos
--- ---------------------------------------------------------------------
+
 SELECT
     ca.nome AS categoria,
     COUNT(*) AS chamados_resolvidos,
@@ -41,7 +37,7 @@ ORDER BY horas_medias_resolucao DESC;
 -- ---------------------------------------------------------------------
 -- 3) Cumprimento de SLA por prioridade (SLA em horas úteis)
 --    Conceitos: CASE WHEN, comparação entre tabelas, percentual
--- ---------------------------------------------------------------------
+
 SELECT
     p.nome       AS prioridade,
     p.sla_horas  AS sla_horas,
@@ -60,7 +56,7 @@ ORDER BY p.sla_horas;
 -- ---------------------------------------------------------------------
 -- 4) Desempenho por técnico
 --    Conceitos: LEFT JOIN, vários agregados na mesma consulta
--- ---------------------------------------------------------------------
+
 SELECT
     t.nome  AS tecnico,
     t.nivel,
@@ -80,7 +76,7 @@ ORDER BY chamados_atendidos DESC;
 -- ---------------------------------------------------------------------
 -- 5) Chamados por hora do dia (horários de pico)
 --    Conceitos: EXTRACT(HOUR ...), AT TIME ZONE
--- ---------------------------------------------------------------------
+
 SELECT
     EXTRACT(HOUR FROM c.aberto_em AT TIME ZONE 'America/Sao_Paulo')::int AS hora,
     COUNT(*) AS total_chamados
@@ -92,7 +88,7 @@ ORDER BY hora;
 -- ---------------------------------------------------------------------
 -- 6) Evolução mensal e variação em relação ao mês anterior
 --    Conceitos: DATE_TRUNC, CTE (WITH), função de janela LAG
--- ---------------------------------------------------------------------
+
 WITH por_mes AS (
     SELECT
         DATE_TRUNC('month', c.aberto_em AT TIME ZONE 'America/Sao_Paulo')::date AS mes,
@@ -113,7 +109,7 @@ ORDER BY mes;
 -- ---------------------------------------------------------------------
 -- 7) Departamentos que mais abrem chamados
 --    Conceitos: JOIN em cadeia (chamados -> usuarios -> departamentos)
--- ---------------------------------------------------------------------
+
 SELECT
     d.nome AS departamento,
     COUNT(*) AS total_chamados,
@@ -129,7 +125,7 @@ ORDER BY total_chamados DESC;
 -- ---------------------------------------------------------------------
 -- 8) Chamados em aberto: já estouraram o SLA? (horas úteis desde a abertura)
 --    Conceitos: filtro por status, now(), função horas_uteis()
--- ---------------------------------------------------------------------
+
 SELECT
     c.id,
     c.titulo,
@@ -150,7 +146,7 @@ ORDER BY horas_em_aberto DESC;
 -- 9) Tempo parado em "Aguardando usuário" (avançada)
 --    Conceitos: tabela de histórico, função de janela LEAD
 --    Mede quanto tempo cada chamado ficou esperando retorno do usuário.
--- ---------------------------------------------------------------------
+
 WITH eventos AS (
     SELECT
         h.chamado_id,
