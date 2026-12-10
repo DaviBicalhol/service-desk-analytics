@@ -5,7 +5,6 @@
 -- =====================================================================
 
 -- 1) Tabelas de apoio (domínios): valores que se repetem em vários chamados
--- ---------------------------------------------------------------------
 
 CREATE TABLE departamentos (
     id    INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -17,7 +16,6 @@ CREATE TABLE categorias (
     nome  VARCHAR(80) NOT NULL UNIQUE
 );
 
--- Cada prioridade define o prazo (SLA) em horas para resolver o chamado
 CREATE TABLE prioridades (
     id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome       VARCHAR(30) NOT NULL UNIQUE,
@@ -29,9 +27,7 @@ CREATE TABLE status_chamado (
     nome  VARCHAR(30) NOT NULL UNIQUE
 );
 
--- ---------------------------------------------------------------------
 -- 2) Pessoas
--- ---------------------------------------------------------------------
 
 -- Quem abre os chamados
 CREATE TABLE usuarios (
@@ -51,28 +47,24 @@ CREATE TABLE tecnicos (
     ativo  BOOLEAN NOT NULL DEFAULT TRUE
 );
 
--- ---------------------------------------------------------------------
 -- 3) Tabela principal: chamados (a "tabela fato" das análises)
--- ---------------------------------------------------------------------
 
 CREATE TABLE chamados (
     id             INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     titulo         VARCHAR(150) NOT NULL,
     descricao      TEXT,
     usuario_id     INTEGER NOT NULL REFERENCES usuarios(id),
-    tecnico_id     INTEGER REFERENCES tecnicos(id),   -- pode ser nulo: ainda sem técnico
+    tecnico_id     INTEGER REFERENCES tecnicos(id),  
     categoria_id   INTEGER NOT NULL REFERENCES categorias(id),
     prioridade_id  INTEGER NOT NULL REFERENCES prioridades(id),
     status_id      INTEGER NOT NULL REFERENCES status_chamado(id),
     aberto_em      TIMESTAMPTZ NOT NULL DEFAULT now(),
-    resolvido_em   TIMESTAMPTZ,                       -- nulo enquanto não resolvido
+    resolvido_em   TIMESTAMPTZ,                     
     CONSTRAINT ck_resolucao_apos_abertura
         CHECK (resolvido_em IS NULL OR resolvido_em >= aberto_em)
 );
 
--- ---------------------------------------------------------------------
 -- 4) Histórico: cada mudança de status vira uma linha
--- ---------------------------------------------------------------------
 
 CREATE TABLE historico_chamados (
     id                 INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -84,9 +76,7 @@ CREATE TABLE historico_chamados (
     alterado_em        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- ---------------------------------------------------------------------
 -- 5) Índices: aceleram os filtros e junções mais usados nas análises
--- ---------------------------------------------------------------------
 
 CREATE INDEX idx_chamados_usuario     ON chamados(usuario_id);
 CREATE INDEX idx_chamados_tecnico     ON chamados(tecnico_id);
